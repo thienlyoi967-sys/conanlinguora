@@ -1,0 +1,1 @@
+{ "name": "linguora-translate", "version": "2.0.0", "private": true, "description": "LINGUORA TRANSLATE - Netlify + Supabase + Gemini", "engines": { "node": ">=18" } }
