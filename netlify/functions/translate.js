@@ -36,11 +36,33 @@ export async function handler(event) {
       body: event.body || "{}",
     });
 
-    const text = await res.text();
+    const rawText = await res.text();
+    let parsed;
+    try {
+      parsed = JSON.parse(rawText);
+    } catch {
+      parsed = { result: rawText };
+    }
+
+    // Bóc đúng chuỗi bản dịch để tránh lỗi [object Object]
+    const output =
+      typeof parsed?.result === "string"
+        ? parsed.result
+        : typeof parsed?.translation === "string"
+        ? parsed.translation
+        : typeof parsed?.text === "string"
+        ? parsed.text
+        : JSON.stringify(parsed);
+
     return {
       statusCode: res.status,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
-      body: text,
+      body: JSON.stringify({
+        result: output,
+        translation: output,
+        text: output,
+        modelUsed: parsed?.modelUsed || null,
+      }),
     };
   } catch (err) {
     return {
