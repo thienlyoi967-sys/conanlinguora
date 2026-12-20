@@ -1,3 +1,52 @@
-'use strict';
-const { route, handlers } = require('../lib/ai');
-exports.handler = route(handlers.translate);
+const SUPABASE_TUTOR_URL =
+  "https://rfedxyhdksjbedwxkmdn.supabase.co/functions/v1/tutor";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+export async function handler(event) {
+  if (event.httpMethod === "OPTIONS") {
+    return { statusCode: 204, headers: corsHeaders, body: "" };
+  }
+
+  if (event.httpMethod !== "POST") {
+    return {
+      statusCode: 405,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      body: JSON.stringify({ error: "Method Not Allowed" }),
+    };
+  }
+
+  const supabaseKey =
+    process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || "";
+
+  try {
+    const headers = { "Content-Type": "application/json" };
+    if (supabaseKey) {
+      headers.apikey = supabaseKey;
+      headers.Authorization = `Bearer ${supabaseKey}`;
+    }
+
+    const res = await fetch(SUPABASE_TUTOR_URL, {
+      method: "POST",
+      headers,
+      body: event.body || "{}",
+    });
+
+    const text = await res.text();
+    return {
+      statusCode: res.status,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      body: text,
+    };
+  } catch (err) {
+    return {
+      statusCode: 502,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      body: JSON.stringify({ error: String(err) }),
+    };
+  }
+}
