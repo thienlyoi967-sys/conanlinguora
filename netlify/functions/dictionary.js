@@ -34,9 +34,8 @@ export async function handler(event) {
     const word = (payload.word || payload.query || payload.text || "").trim();
     const lang = payload.targetLang || payload.lang || "Tiếng Việt";
 
-    // Prompt siêu ngắn để AI phản hồi nhanh, không bị Sandbox.Timedout
     const forwardBody = {
-      text: `Dịch ngắn gọn từ "${word}" sang ${lang}: phiên âm, loại từ, nghĩa chính và 1 ví dụ ngắn.`,
+      text: `Giải thích "${word}" (${lang}) trong đúng 1 dòng: /phiên âm/ (loại từ): nghĩa chính.`,
     };
 
     const headers = { "Content-Type": "application/json" };
