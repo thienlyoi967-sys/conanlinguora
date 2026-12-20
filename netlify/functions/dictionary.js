@@ -31,13 +31,12 @@ export async function handler(event) {
       payload = {};
     }
 
-    const word = payload.word || payload.query || payload.text || "";
+    const word = (payload.word || payload.query || payload.text || "").trim();
     const lang = payload.targetLang || payload.lang || "Tiếng Việt";
+
+    // Prompt siêu ngắn để AI phản hồi nhanh, không bị Sandbox.Timedout
     const forwardBody = {
-      ...payload,
-      text:
-        payload.text ||
-        `Tra từ điển chi tiết cho từ "${word}" sang ${lang}: phiên âm, loại từ, nghĩa chính và 2 câu ví dụ ngắn gọn.`,
+      text: `Dịch ngắn gọn từ "${word}" sang ${lang}: phiên âm, loại từ, nghĩa chính và 1 ví dụ ngắn.`,
     };
 
     const headers = { "Content-Type": "application/json" };
